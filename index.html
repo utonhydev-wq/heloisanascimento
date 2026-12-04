@@ -2013,7 +2013,7 @@
           { passive: true }
         );
 
-        // Assistente Pessoal Inteligente (Áudio Web Speech API pt-BR + Texto + Motor Híbrido Puck/Prosódia + Navegação Direta)
+        // Assistente Pessoal Inteligente (Áudio Web Speech API pt-BR + Texto + Motor Nativo Mobile/Desktop + Navegação Direta)
         const assistantFab = document.getElementById('assistant-fab');
         const assistantFabBadge = document.getElementById('assistant-fab-badge');
         const assistantPanel = document.getElementById('assistant-panel');
@@ -2038,11 +2038,16 @@
         let ttsSessionId = 0;
         let ttsPauseTimer = null;
         let currentUtterance = null;
-        let currentAudioEl = null;
-        let currentAudioUrl = null;
-        let currentFetchAbort = null;
-        let neuralApiUnavailable = false;
         let cachedVoices = [];
+        let selectedVoicePtBR = null;
+        let voicePollTimer = null;
+
+        const ua = navigator.userAgent || '';
+        const isIOS =
+          /iPhone|iPad|iPod/i.test(ua) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isAndroid = /Android/i.test(ua);
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(ua) || isIOS;
 
         // Hide intro badge automatically after 4 seconds on load
         if (assistantFabBadge) {
@@ -2051,72 +2056,87 @@
           }, 4000);
         }
 
-        function refreshSpeechVoices() {
-          if (!('speechSynthesis' in window)) return;
+        function carregarMelhorVozPtBR() {
+          if (!('speechSynthesis' in window)) return null;
           try {
             const list = window.speechSynthesis.getVoices();
             if (list && list.length) {
               cachedVoices = list;
             }
           } catch (_) {}
-        }
 
-        if ('speechSynthesis' in window) {
-          refreshSpeechVoices();
-          try {
-            window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
-          } catch (_) {}
-        }
-
-        function selectBestBrazilianVoice() {
-          refreshSpeechVoices();
           const voices = cachedVoices || [];
           if (!voices.length) return null;
 
+          // Filter strictly to Brazilian Portuguese (exclude pt-PT and en-US)
           const ptBrVoices = voices.filter((v) => {
-            const l = (v.lang || '').toLowerCase();
-            return l === 'pt-br' || l === 'pt_br' || l.startsWith('pt-br');
-          });
-          const ptAnyVoices = ptBrVoices.length
-            ? ptBrVoices
-            : voices.filter((v) => (v.lang || '').toLowerCase().startsWith('pt'));
-
-          if (!ptAnyVoices.length) return null;
-
-          let bestVoice = null;
-          let bestScore = -1;
-
-          ptAnyVoices.forEach((v) => {
-            const name = (v.name || '').toLowerCase();
-            const lang = (v.lang || '').toLowerCase();
-            let score = lang.includes('br') ? 10 : 1;
-
-            // Tier 1: High quality male pt-BR neural/natural voices
-            if (name.includes('microsoft') && name.includes('antonio') && name.includes('natural')) {
-              score += 120;
-            } else if (name.includes('antonio') && (name.includes('online') || name.includes('natural'))) {
-              score += 110;
-            } else if (/\b(antonio|daniel|luciano|felipe|ricardo|thiago|rafael)\b/.test(name)) {
-              score += name.includes('natural') || name.includes('online') || name.includes('neural') ? 105 : 85;
-            } else if (name.includes('natural') || name.includes('neural')) {
-              score += 65;
-            }
-
-            // Tier 2: Google português do Brasil or iOS Premium/Enhanced
-            if (name.includes('google') && name.includes('portugu')) {
-              score += 55;
-            }
-            if (name.includes('premium') || name.includes('enhanced')) {
-              score += 50;
-            }
-
-            if (score > bestScore) {
-              bestScore = score;
-              bestVoice = v;
-            }
+            const langNorm = (v.lang || '').toLowerCase().replace('_', '-');
+            return langNorm === 'pt-br' || langNorm.startsWith('pt-br-');
           });
 
-          return bestVoice;
+          if (!ptBrVoices.length) return null;
+
+          const findByPatterns = (patterns) => {
+            for (let i = 0; i < patterns.length; i++) {
+              const found = ptBrVoices.find((v) => patterns[i].test(v.name || ''));
+              if (found) return found;
+            }
+            return null;
+          };
+
+          let chosen = null;
+
+          if (isIOS) {
+            // iOS Safari: Enhanced / Premium / Siri first
+            chosen = findByPatterns([
+              /felipe.*(enhanced|premium|siri)/i,
+              /felipe/i,
+              /luciana.*(enhanced|premium|siri)/i,
+              /luciana/i,
+              /(enhanced|premium|siri)/i,
+            ]);
+          } else if (isAndroid) {
+            // Android Chrome: Google neural voices
+            chosen = findByPatterns([
+              /google\s*portugu[eê]s\s*do\s*brasil/i,
+              /pt-br-x-afs/i,
+              /pt-br-x-pte/i,
+              /pt-br-x-ptd/i,
+              /pt-br-language/i,
+            ]);
+          } else {
+            // Desktop: Microsoft Antonio Online (Natural), Daniel, or Google português do Brasil
+            chosen = findByPatterns([
+              /microsoft\s*antonio.*(online|natural)/i,
+              /\bantonio\b.*(online|natural)/i,
+              /\bdaniel\b/i,
+              /google\s*portugu[eê]s\s*do\s*brasil/i,
+            ]);
+          }
+
+          // Mandatory fallback: first pt-BR voice available
+          selectedVoicePtBR = chosen || ptBrVoices[0];
+          return selectedVoicePtBR;
+        }
+
+        if ('speechSynthesis' in window) {
+          carregarMelhorVozPtBR();
+          try {
+            window.speechSynthesis.onvoiceschanged = () => {
+              carregarMelhorVozPtBR();
+            };
+          } catch (_) {}
+
+          // Polling safety for iOS Safari / Android Chrome delayed voice list population
+          let pollAttempts = 0;
+          voicePollTimer = setInterval(() => {
+            pollAttempts += 1;
+            const found = carregarMelhorVozPtBR();
+            if (found || pollAttempts >= 12) {
+              clearInterval(voicePollTimer);
+              voicePollTimer = null;
+            }
+          }, 250);
         }
 
         function numberBelowThousandToPt(n) {
@@ -2169,58 +2189,51 @@
 
         function formatPortugueseForSpeech(rawText) {
           let s = String(rawText || '');
+          // Strip emojis, slashes, and asterisks from spoken text
+          s = s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
+          s = s.replace(/[*\/]/g, ' ');
           s = s.replace(/R\$\s*([\d.]+(?:,\d{2})?)/g, (_m, val) => priceToSpokenPortuguese(val));
           s = s.replace(/&/g, ' e ');
           s = s.replace(/\s*\+\s*/g, ' e ');
-          s = s.replace(/@heloisa_nascimentobf/gi, 'arroba heloísa nascimento b f');
+          s = s.replace(/@heloisa_nascimentobf/gi, 'arroba Heloísa Nascimento B F');
           s = s.replace(/\(81\)\s*9983-7231/g, '81, 9 9 8 3, 7 2 3 1');
           s = s.replace(/\bPE\b/g, 'Pernambuco');
-          s = s.replace(/\bPEIM\b/g, 'P.E.I.M.');
-          s = s.replace(/\bATA\b/g, 'A.T.A.');
+          s = s.replace(/\bPEIM\b/g, 'Pêim');
+          s = s.replace(/\bATA\b/g, 'A T A');
           return s.replace(/\s{2,}/g, ' ').trim();
         }
 
         function buildProsodyChunks(spokenText) {
-          // Split by sentence punctuation and commas, and isolate price highlights
-          const primarySegments = spokenText
-            .split(/(?<=[.!?,;])\s+/)
+          // Split by sentence punctuation (. ! ? ;) into short natural blocks
+          const sentences = spokenText
+            .split(/(?<=[.!?;])\s+/)
             .map((seg) => seg.trim())
             .filter(Boolean);
 
-          const rawBlocks = [];
-          primarySegments.forEach((seg) => {
-            const priceSplit = seg.split(/(?=\b(?:por\s+apenas|apenas|a\s+partir\s+de)\s+(?:\d+|mil)\s+reais\b|\b(?:\d+|mil(?:\s+e\s+[a-záéíóúç]+)*)\s+reais\b)/i);
-            priceSplit.forEach((part) => {
-              const cleanPart = part.trim();
-              if (cleanPart) rawBlocks.push(cleanPart);
-            });
-          });
+          const total = sentences.length;
+          return sentences.map((sentence, index) => {
+            const hasPrice = /\breais\b|\bcentavos\b/i.test(sentence);
+            let rate = 1.10;
+            let pitch = 1.05;
 
-          const total = rawBlocks.length;
-          return rawBlocks.map((block, index) => {
-            const hasPrice = /\breais\b|\bcentavos\b/i.test(block);
-            const hasKeyword = /\b(exclusivo|destacado|Jaboatão|Aura Cosméticos|Microvasos|Henna|Micropigmentação|Limpeza de pele)\b/i.test(block);
-            const endsWithStrongPunct = /[.!?]$/.test(block);
-
-            let rate = 1.1;
-            let pitch = 1.06;
-
-            if (index === 0) {
-              // Energetic welcoming opening / service name
-              rate = 1.12;
-              pitch = 1.08;
-            } else if (hasPrice || hasKeyword) {
-              // Clear emphasis on price & key terms
-              rate = 1.04;
-              pitch = 1.12;
-            } else if (index === total - 1) {
-              // Light inviting closing CTA
-              rate = 1.14;
-              pitch = 1.06;
+            if (isMobile) {
+              // Natural pitch 1.0 on iPhone & Android to avoid metallic/shrill tone
+              pitch = 1.0;
+              if (hasPrice) {
+                rate = 0.98;
+              } else if (index === 0) {
+                rate = 1.04;
+              } else if (index === total - 1) {
+                rate = 1.05;
+              } else {
+                rate = 1.02;
+              }
+            } else {
+              pitch = 1.05;
+              rate = 1.10;
             }
 
-            const pauseAfterMs = endsWithStrongPunct ? 210 : hasPrice ? 160 : 145;
-            return { text: block, rate, pitch, pauseAfterMs };
+            return { text: sentence, rate, pitch, pauseAfterMs: 160 };
           });
         }
 
@@ -2267,25 +2280,6 @@
             clearTimeout(ttsPauseTimer);
             ttsPauseTimer = null;
           }
-          if (currentFetchAbort) {
-            try {
-              currentFetchAbort.abort();
-            } catch (_) {}
-            currentFetchAbort = null;
-          }
-          if (currentAudioEl) {
-            try {
-              currentAudioEl.pause();
-              currentAudioEl.src = '';
-            } catch (_) {}
-            currentAudioEl = null;
-          }
-          if (currentAudioUrl) {
-            try {
-              URL.revokeObjectURL(currentAudioUrl);
-            } catch (_) {}
-            currentAudioUrl = null;
-          }
           if ('speechSynthesis' in window) {
             try {
               window.speechSynthesis.cancel();
@@ -2295,23 +2289,28 @@
           setSpeakingState(false);
         }
 
-        function speakWithDynamicProsody(formattedText, sessionId) {
-          if (!('speechSynthesis' in window) || sessionId !== ttsSessionId) {
-            setSpeakingState(false);
-            return;
-          }
+        function speakReply(rawSpokenText) {
+          if (!voiceReplyEnabled || !('speechSynthesis' in window) || !rawSpokenText) return;
 
+          // Keep cancel() + SpeechSynthesisUtterance creation synchronous in user gesture stack for iOS Safari
+          ttsSessionId += 1;
+          const sessionId = ttsSessionId;
+          if (ttsPauseTimer) {
+            clearTimeout(ttsPauseTimer);
+            ttsPauseTimer = null;
+          }
           try {
             window.speechSynthesis.cancel();
           } catch (_) {}
 
+          const formattedText = formatPortugueseForSpeech(rawSpokenText);
           const chunks = buildProsodyChunks(formattedText);
           if (!chunks.length) {
             setSpeakingState(false);
             return;
           }
 
-          const bestVoice = selectBestBrazilianVoice();
+          const bestVoice = carregarMelhorVozPtBR() || selectedVoicePtBR;
           setSpeakingState(true);
 
           let idx = 0;
@@ -2365,76 +2364,9 @@
           playNextChunk();
         }
 
-        async function speakReply(rawSpokenText) {
-          if (!voiceReplyEnabled || !rawSpokenText) return;
-
-          stopAllSpeech();
-          const sessionId = ttsSessionId;
-          const formattedText = formatPortugueseForSpeech(rawSpokenText);
-
-          // 1. Optional Neural "Puck" audio endpoint (/api/voz)
-          if (!neuralApiUnavailable && typeof fetch === 'function') {
-            try {
-              const controller = new AbortController();
-              currentFetchAbort = controller;
-              const timeoutId = setTimeout(() => controller.abort(), 3500);
-
-              const res = await fetch('/api/voz', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ texto: formattedText }),
-                signal: controller.signal,
-              });
-              clearTimeout(timeoutId);
-              currentFetchAbort = null;
-
-              if (sessionId !== ttsSessionId) return;
-
-              const contentType = (res.headers.get('content-type') || '').toLowerCase();
-              if (res.status === 200 && contentType.includes('audio/')) {
-                const blob = await res.blob();
-                if (sessionId !== ttsSessionId) return;
-                const objectUrl = URL.createObjectURL(blob);
-                currentAudioUrl = objectUrl;
-                const audio = new Audio(objectUrl);
-                currentAudioEl = audio;
-                setSpeakingState(true);
-
-                audio.onended = () => {
-                  if (sessionId === ttsSessionId) {
-                    stopAllSpeech();
-                  }
-                };
-                audio.onerror = () => {
-                  if (sessionId === ttsSessionId) {
-                    currentAudioEl = null;
-                    speakWithDynamicProsody(formattedText, sessionId);
-                  }
-                };
-
-                try {
-                  await audio.play();
-                  return;
-                } catch (_) {
-                  if (sessionId !== ttsSessionId) return;
-                  currentAudioEl = null;
-                }
-              } else if (res.status === 204 || res.status === 404 || contentType.includes('text/html')) {
-                neuralApiUnavailable = true;
-              }
-            } catch (_) {
-              // Silent fallback to Dynamic Prosody Engine on static/offline deploy
-              currentFetchAbort = null;
-            }
-          }
-
-          if (sessionId === ttsSessionId) {
-            speakWithDynamicProsody(formattedText, sessionId);
-          }
-        }
-
         if (assistantTtsToggle) {
           assistantTtsToggle.addEventListener('click', () => {
+            carregarMelhorVozPtBR();
             if (isSpeakingNow) {
               stopAllSpeech();
               return;
@@ -2442,6 +2374,21 @@
             voiceReplyEnabled = !voiceReplyEnabled;
             assistantTtsToggle.setAttribute('aria-pressed', voiceReplyEnabled ? 'true' : 'false');
             updateTtsButtonUI();
+
+            // Unlock iOS Safari speech engine cleanly within tap gesture
+            if (voiceReplyEnabled && 'speechSynthesis' in window) {
+              try {
+                window.speechSynthesis.cancel();
+                const unlock = new SpeechSynthesisUtterance(' ');
+                unlock.lang = 'pt-BR';
+                unlock.volume = 0;
+                const v = carregarMelhorVozPtBR();
+                if (v) unlock.voice = v;
+                window.speechSynthesis.speak(unlock);
+              } catch (_) {}
+            } else {
+              stopAllSpeech();
+            }
           });
         }
 
@@ -2480,6 +2427,7 @@
         }
 
         assistantFab.addEventListener('click', () => {
+          carregarMelhorVozPtBR();
           const isOpen = assistantPanel.getAttribute('data-open') === 'true';
           setAssistantOpen(!isOpen);
         });
@@ -2846,15 +2794,14 @@
           appendUserBubble(clean);
           const reply = resolveAssistantQuery(clean);
           if (reply) {
-            setTimeout(() => {
-              appendAssistantBubble(reply.text, {
-                waLabel: reply.waLabel,
-                waUrl: reply.waUrl,
-                directLabel: reply.directLabel,
-                directUrl: reply.directUrl,
-              });
-              speakReply(reply.spokenText || reply.text);
-            }, 180);
+            // Execute speech synchronously inside user gesture call stack (required by iOS Safari)
+            speakReply(reply.spokenText || reply.text);
+            appendAssistantBubble(reply.text, {
+              waLabel: reply.waLabel,
+              waUrl: reply.waUrl,
+              directLabel: reply.directLabel,
+              directUrl: reply.directUrl,
+            });
           }
         }
 
@@ -2912,6 +2859,10 @@
             } catch (_) {}
             setListeningState(false);
             return;
+          }
+
+          if (isSpeakingNow) {
+            stopAllSpeech();
           }
 
           try {
