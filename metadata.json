@@ -1,0 +1,6 @@
+{
+  "name": "Heloísa Nascimento – Estética e Beleza",
+  "description": "Catálogo digital e site institucional da clínica Heloísa Nascimento – Estética e Beleza em Jaboatão dos Guararapes - PE. Procedimentos faciais, sobrancelhas, micropigmentação, depilação e Aura Cosméticos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
