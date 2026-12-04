@@ -337,31 +337,6 @@
         }
       }
 
-      /* Voice equalizer organic wave bars */
-      @keyframes voice-wave {
-        0%,
-        100% {
-          transform: scaleY(0.35);
-        }
-        50% {
-          transform: scaleY(1);
-        }
-      }
-
-      .voice-bar {
-        transform-origin: center bottom;
-        animation: voice-wave 0.9s ease-in-out infinite;
-        will-change: transform;
-      }
-
-      .voice-bar:nth-child(2) {
-        animation-delay: 0.18s;
-      }
-
-      .voice-bar:nth-child(3) {
-        animation-delay: 0.36s;
-      }
-
       /* Temporary 3.5s highlight ring when Assistant navigates to a card */
       .assistant-highlight {
         box-shadow: 0 0 0 2px #E5A99C, 0 8px 22px -6px rgba(92, 61, 49, 0.22) !important;
@@ -460,7 +435,6 @@
         .logo-breathe,
         .catalog-fade-in,
         .btn-shimmer::after,
-        .voice-bar,
         .whatsapp-fab::before {
           animation: none !important;
         }
@@ -1493,20 +1467,18 @@
         data-intro="true"
         class="inline-flex items-center px-3 py-1.5 rounded-lg bg-cocoa-deep text-cream text-xs font-medium shadow-md whitespace-nowrap pointer-events-none"
       >
-        Dúvidas? Pergunte por voz
+        Dúvidas? Atendimento rápido
       </span>
       <button
         id="assistant-fab"
         type="button"
-        aria-label="Assistente por voz e texto"
+        aria-label="Abrir atendimento rápido"
         aria-expanded="false"
         aria-controls="assistant-panel"
         class="inline-flex items-center justify-center w-[52px] h-[52px] mr-[2px] sm:mr-0 rounded-full bg-cocoa hover:bg-cocoa-deep border border-blush text-white shadow-card active:scale-[0.98] transition-all duration-200 hover:-translate-y-0.5 shrink-0"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-5 h-5 text-white shrink-0">
-          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-          <line x1="12" y1="19" x2="12" y2="22" />
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
         </svg>
       </button>
     </div>
@@ -1517,7 +1489,7 @@
       data-open="false"
       role="dialog"
       aria-modal="false"
-      aria-label="Atendimento Rápido por voz ou texto"
+      aria-label="Atendimento Rápido"
       class="safe-assistant-panel fixed z-50 w-[calc(100vw-2rem)] sm:w-[360px] max-w-[360px] ml-auto rounded-2xl bg-cream border border-blush shadow-2xl flex flex-col overflow-hidden transition-all duration-200"
       style="max-height: min(76dvh, 540px);"
     >
@@ -1528,34 +1500,10 @@
             Atendimento Rápido
           </h2>
           <p class="mt-0.5 text-xs text-cocoa-muted leading-snug">
-            Fale no microfone ou digite o que você procura
+            Digite o procedimento ou sua dúvida
           </p>
         </div>
-        <div class="flex items-center gap-0.5 shrink-0 -mr-1.5 -mt-1">
-          <button
-            id="assistant-tts-toggle"
-            type="button"
-            aria-pressed="false"
-            aria-label="Ativar resposta falada"
-            title="Ativar resposta falada"
-            class="inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-xl text-cocoa-muted hover:text-cocoa-deep hover:bg-oat/70 active:scale-[0.98] transition-colors"
-          >
-            <svg id="assistant-tts-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <line x1="22" y1="9" x2="16" y2="15" />
-              <line x1="16" y1="9" x2="22" y2="15" />
-            </svg>
-            <svg id="assistant-tts-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 hidden">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-            </svg>
-            <span id="assistant-tts-waves" class="hidden items-end gap-0.5 h-3.5" aria-hidden="true">
-              <span class="voice-bar w-[2.5px] h-3.5 rounded-full bg-cocoa"></span>
-              <span class="voice-bar w-[2.5px] h-3.5 rounded-full bg-blush-deep"></span>
-              <span class="voice-bar w-[2.5px] h-3.5 rounded-full bg-cocoa"></span>
-            </span>
-          </button>
+        <div class="flex items-center shrink-0 -mr-1.5 -mt-1">
           <button
             id="assistant-close"
             type="button"
@@ -1580,7 +1528,7 @@
             Olá! Como posso ajudar você hoje?
           </p>
           <p class="mt-1 text-xs sm:text-[13px] text-cocoa">
-            Toque em <strong>Tocar e Falar</strong> ou digite sua dúvida. Eu encontro o procedimento, informo o valor e levo você direto ao item na página.
+            Digite sua dúvida abaixo ou toque em uma sugestão. Eu encontro o procedimento, informo o valor e levo você direto ao item na página.
           </p>
         </div>
       </div>
@@ -1604,39 +1552,21 @@
         </button>
       </div>
 
-      <!-- Controles de Áudio e Texto -->
-      <div class="p-3.5 bg-white/95 border-t border-cocoa/10 space-y-2.5">
-        <button
-          id="assistant-mic-btn"
-          type="button"
-          class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-cocoa hover:bg-cocoa-deep text-cream text-sm font-medium flex items-center justify-center gap-2.5 active:scale-[0.98] transition-all duration-200"
-        >
-          <svg id="assistant-mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-blush shrink-0">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-            <line x1="12" y1="19" x2="12" y2="22" />
-          </svg>
-          <span id="assistant-mic-label">Tocar e Falar</span>
-          <span id="assistant-voice-waves" class="hidden items-end gap-1 h-4" aria-hidden="true">
-            <span class="voice-bar w-1 h-4 rounded-full bg-blush"></span>
-            <span class="voice-bar w-1 h-4 rounded-full bg-cocoa"></span>
-            <span class="voice-bar w-1 h-4 rounded-full bg-blush"></span>
-          </span>
-        </button>
-
+      <!-- Controle de Texto -->
+      <div class="p-3.5 bg-white/95 border-t border-cocoa/10">
         <form id="assistant-form" class="flex items-center gap-2">
           <label for="assistant-input" class="sr-only">Digite sua dúvida</label>
           <input
             id="assistant-input"
             type="text"
-            placeholder="Ou digite sua pergunta aqui..."
+            placeholder="Digite sua pergunta aqui..."
             autocomplete="off"
             class="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-cream border border-cocoa/15 text-base text-cocoa-deep placeholder:text-cocoa-muted/75 focus:border-cocoa"
           />
           <button
             type="submit"
             aria-label="Enviar pergunta"
-            class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl bg-oat hover:bg-blush/40 text-cocoa-deep active:scale-[0.98] transition-colors shrink-0"
+            class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl bg-cocoa hover:bg-cocoa-deep text-cream active:scale-[0.98] transition-colors shrink-0"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4">
               <line x1="22" y1="2" x2="11" y2="13" />
@@ -2013,383 +1943,24 @@
           { passive: true }
         );
 
-        // Assistente Pessoal Inteligente (Áudio Web Speech API pt-BR + Texto + Motor Nativo Mobile/Desktop + Navegação Direta)
+        // Assistente Pessoal Inteligente (Texto + Navegação Direta)
         const assistantFab = document.getElementById('assistant-fab');
         const assistantFabBadge = document.getElementById('assistant-fab-badge');
         const assistantPanel = document.getElementById('assistant-panel');
         const assistantClose = document.getElementById('assistant-close');
-        const assistantTtsToggle = document.getElementById('assistant-tts-toggle');
-        const assistantTtsIconOff = document.getElementById('assistant-tts-icon-off');
-        const assistantTtsIconOn = document.getElementById('assistant-tts-icon-on');
-        const assistantTtsWaves = document.getElementById('assistant-tts-waves');
         const assistantMessages = document.getElementById('assistant-messages');
         const assistantForm = document.getElementById('assistant-form');
         const assistantInput = document.getElementById('assistant-input');
-        const assistantMicBtn = document.getElementById('assistant-mic-btn');
-        const assistantMicIcon = document.getElementById('assistant-mic-icon');
-        const assistantMicLabel = document.getElementById('assistant-mic-label');
-        const assistantVoiceWaves = document.getElementById('assistant-voice-waves');
         const assistantChips = document.querySelectorAll('.assistant-chip');
 
         let highlightTimer = null;
         let currentHighlightedEl = null;
-        let voiceReplyEnabled = false;
-        let isSpeakingNow = false;
-        let ttsSessionId = 0;
-        let ttsPauseTimer = null;
-        let currentUtterance = null;
-        let cachedVoices = [];
-        let selectedVoicePtBR = null;
-        let voicePollTimer = null;
-
-        const ua = navigator.userAgent || '';
-        const isIOS =
-          /iPhone|iPad|iPod/i.test(ua) ||
-          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        const isAndroid = /Android/i.test(ua);
-        const isMobile = /iPhone|iPad|iPod|Android/i.test(ua) || isIOS;
 
         // Hide intro badge automatically after 4 seconds on load
         if (assistantFabBadge) {
           setTimeout(() => {
             assistantFabBadge.setAttribute('data-intro', 'false');
           }, 4000);
-        }
-
-        function carregarMelhorVozPtBR() {
-          if (!('speechSynthesis' in window)) return null;
-          try {
-            const list = window.speechSynthesis.getVoices();
-            if (list && list.length) {
-              cachedVoices = list;
-            }
-          } catch (_) {}
-
-          const voices = cachedVoices || [];
-          if (!voices.length) return null;
-
-          // Filter strictly to Brazilian Portuguese (exclude pt-PT and en-US)
-          const ptBrVoices = voices.filter((v) => {
-            const langNorm = (v.lang || '').toLowerCase().replace('_', '-');
-            return langNorm === 'pt-br' || langNorm.startsWith('pt-br-');
-          });
-
-          if (!ptBrVoices.length) return null;
-
-          const findByPatterns = (patterns) => {
-            for (let i = 0; i < patterns.length; i++) {
-              const found = ptBrVoices.find((v) => patterns[i].test(v.name || ''));
-              if (found) return found;
-            }
-            return null;
-          };
-
-          let chosen = null;
-
-          if (isIOS) {
-            // iOS Safari: Enhanced / Premium / Siri first
-            chosen = findByPatterns([
-              /felipe.*(enhanced|premium|siri)/i,
-              /felipe/i,
-              /luciana.*(enhanced|premium|siri)/i,
-              /luciana/i,
-              /(enhanced|premium|siri)/i,
-            ]);
-          } else if (isAndroid) {
-            // Android Chrome: Google neural voices
-            chosen = findByPatterns([
-              /google\s*portugu[eê]s\s*do\s*brasil/i,
-              /pt-br-x-afs/i,
-              /pt-br-x-pte/i,
-              /pt-br-x-ptd/i,
-              /pt-br-language/i,
-            ]);
-          } else {
-            // Desktop: Microsoft Antonio Online (Natural), Daniel, or Google português do Brasil
-            chosen = findByPatterns([
-              /microsoft\s*antonio.*(online|natural)/i,
-              /\bantonio\b.*(online|natural)/i,
-              /\bdaniel\b/i,
-              /google\s*portugu[eê]s\s*do\s*brasil/i,
-            ]);
-          }
-
-          // Mandatory fallback: first pt-BR voice available
-          selectedVoicePtBR = chosen || ptBrVoices[0];
-          return selectedVoicePtBR;
-        }
-
-        if ('speechSynthesis' in window) {
-          carregarMelhorVozPtBR();
-          try {
-            window.speechSynthesis.onvoiceschanged = () => {
-              carregarMelhorVozPtBR();
-            };
-          } catch (_) {}
-
-          // Polling safety for iOS Safari / Android Chrome delayed voice list population
-          let pollAttempts = 0;
-          voicePollTimer = setInterval(() => {
-            pollAttempts += 1;
-            const found = carregarMelhorVozPtBR();
-            if (found || pollAttempts >= 12) {
-              clearInterval(voicePollTimer);
-              voicePollTimer = null;
-            }
-          }, 250);
-        }
-
-        function numberBelowThousandToPt(n) {
-          const units = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove'];
-          const teens = ['dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
-          const tens = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
-          const hundreds = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
-          if (n === 100) return 'cem';
-          const parts = [];
-          const c = Math.floor(n / 100);
-          const rest = n % 100;
-          if (c > 0) parts.push(hundreds[c]);
-          if (rest >= 10 && rest <= 19) {
-            parts.push(teens[rest - 10]);
-          } else {
-            const d = Math.floor(rest / 10);
-            const u = rest % 10;
-            if (d > 0) parts.push(tens[d]);
-            if (u > 0) parts.push(units[u]);
-          }
-          return parts.join(' e ');
-        }
-
-        function priceToSpokenPortuguese(numStr) {
-          const clean = numStr.replace(/\./g, '').trim();
-          const [intPartRaw, decPartRaw] = clean.split(',');
-          const intVal = parseInt(intPartRaw, 10);
-          const decVal = decPartRaw ? parseInt(decPartRaw, 10) : 0;
-          if (Number.isNaN(intVal)) return numStr;
-
-          let reaisLabel = '';
-          if (intVal >= 1000) {
-            const thousands = Math.floor(intVal / 1000);
-            const rem = intVal % 1000;
-            const thouText = thousands === 1 ? 'mil' : `${numberBelowThousandToPt(thousands)} mil`;
-            if (rem === 0) {
-              reaisLabel = `${thouText} reais`;
-            } else {
-              reaisLabel = `${thouText} e ${numberBelowThousandToPt(rem)} reais`;
-            }
-          } else {
-            reaisLabel = `${intVal} ${intVal === 1 ? 'real' : 'reais'}`;
-          }
-
-          if (decVal > 0) {
-            return `${reaisLabel} e ${decVal} centavos`;
-          }
-          return reaisLabel;
-        }
-
-        function formatPortugueseForSpeech(rawText) {
-          let s = String(rawText || '');
-          // Strip emojis, slashes, and asterisks from spoken text
-          s = s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
-          s = s.replace(/[*\/]/g, ' ');
-          s = s.replace(/R\$\s*([\d.]+(?:,\d{2})?)/g, (_m, val) => priceToSpokenPortuguese(val));
-          s = s.replace(/&/g, ' e ');
-          s = s.replace(/\s*\+\s*/g, ' e ');
-          s = s.replace(/@heloisa_nascimentobf/gi, 'arroba Heloísa Nascimento B F');
-          s = s.replace(/\(81\)\s*9983-7231/g, '81, 9 9 8 3, 7 2 3 1');
-          s = s.replace(/\bPE\b/g, 'Pernambuco');
-          s = s.replace(/\bPEIM\b/g, 'Pêim');
-          s = s.replace(/\bATA\b/g, 'A T A');
-          return s.replace(/\s{2,}/g, ' ').trim();
-        }
-
-        function buildProsodyChunks(spokenText) {
-          // Split by sentence punctuation (. ! ? ;) into short natural blocks
-          const sentences = spokenText
-            .split(/(?<=[.!?;])\s+/)
-            .map((seg) => seg.trim())
-            .filter(Boolean);
-
-          const total = sentences.length;
-          return sentences.map((sentence, index) => {
-            const hasPrice = /\breais\b|\bcentavos\b/i.test(sentence);
-            let rate = 1.10;
-            let pitch = 1.05;
-
-            if (isMobile) {
-              // Natural pitch 1.0 on iPhone & Android to avoid metallic/shrill tone
-              pitch = 1.0;
-              if (hasPrice) {
-                rate = 0.98;
-              } else if (index === 0) {
-                rate = 1.04;
-              } else if (index === total - 1) {
-                rate = 1.05;
-              } else {
-                rate = 1.02;
-              }
-            } else {
-              pitch = 1.05;
-              rate = 1.10;
-            }
-
-            return { text: sentence, rate, pitch, pauseAfterMs: 160 };
-          });
-        }
-
-        function updateTtsButtonUI() {
-          if (!assistantTtsToggle) return;
-          if (isSpeakingNow) {
-            assistantTtsToggle.classList.add('bg-blush/35', 'ring-1', 'ring-blush', 'text-cocoa-deep');
-            assistantTtsToggle.classList.remove('bg-blush/25', 'text-cocoa-muted');
-            assistantTtsIconOff.classList.add('hidden');
-            assistantTtsIconOn.classList.add('hidden');
-            assistantTtsWaves.classList.remove('hidden');
-            assistantTtsWaves.classList.add('inline-flex');
-            assistantTtsToggle.setAttribute('aria-label', 'Interromper áudio em reprodução');
-            assistantTtsToggle.title = 'Tocar para interromper locução';
-          } else if (voiceReplyEnabled) {
-            assistantTtsToggle.classList.add('bg-blush/25', 'text-cocoa-deep');
-            assistantTtsToggle.classList.remove('bg-blush/35', 'ring-1', 'ring-blush', 'text-cocoa-muted');
-            assistantTtsWaves.classList.add('hidden');
-            assistantTtsWaves.classList.remove('inline-flex');
-            assistantTtsIconOff.classList.add('hidden');
-            assistantTtsIconOn.classList.remove('hidden');
-            assistantTtsToggle.setAttribute('aria-label', 'Desativar resposta falada');
-            assistantTtsToggle.title = 'Desativar resposta falada';
-          } else {
-            assistantTtsToggle.classList.remove('bg-blush/25', 'bg-blush/35', 'ring-1', 'ring-blush', 'text-cocoa-deep');
-            assistantTtsToggle.classList.add('text-cocoa-muted');
-            assistantTtsWaves.classList.add('hidden');
-            assistantTtsWaves.classList.remove('inline-flex');
-            assistantTtsIconOn.classList.add('hidden');
-            assistantTtsIconOff.classList.remove('hidden');
-            assistantTtsToggle.setAttribute('aria-label', 'Ativar resposta falada');
-            assistantTtsToggle.title = 'Ativar resposta falada';
-          }
-        }
-
-        function setSpeakingState(speaking) {
-          isSpeakingNow = speaking;
-          updateTtsButtonUI();
-        }
-
-        function stopAllSpeech() {
-          ttsSessionId += 1;
-          if (ttsPauseTimer) {
-            clearTimeout(ttsPauseTimer);
-            ttsPauseTimer = null;
-          }
-          if ('speechSynthesis' in window) {
-            try {
-              window.speechSynthesis.cancel();
-            } catch (_) {}
-          }
-          currentUtterance = null;
-          setSpeakingState(false);
-        }
-
-        function speakReply(rawSpokenText) {
-          if (!voiceReplyEnabled || !('speechSynthesis' in window) || !rawSpokenText) return;
-
-          // Keep cancel() + SpeechSynthesisUtterance creation synchronous in user gesture stack for iOS Safari
-          ttsSessionId += 1;
-          const sessionId = ttsSessionId;
-          if (ttsPauseTimer) {
-            clearTimeout(ttsPauseTimer);
-            ttsPauseTimer = null;
-          }
-          try {
-            window.speechSynthesis.cancel();
-          } catch (_) {}
-
-          const formattedText = formatPortugueseForSpeech(rawSpokenText);
-          const chunks = buildProsodyChunks(formattedText);
-          if (!chunks.length) {
-            setSpeakingState(false);
-            return;
-          }
-
-          const bestVoice = carregarMelhorVozPtBR() || selectedVoicePtBR;
-          setSpeakingState(true);
-
-          let idx = 0;
-
-          function playNextChunk() {
-            if (sessionId !== ttsSessionId || idx >= chunks.length) {
-              if (sessionId === ttsSessionId) {
-                currentUtterance = null;
-                setSpeakingState(false);
-              }
-              return;
-            }
-
-            const item = chunks[idx];
-            idx += 1;
-
-            try {
-              const utter = new SpeechSynthesisUtterance(item.text);
-              utter.lang = 'pt-BR';
-              if (bestVoice) {
-                utter.voice = bestVoice;
-              }
-              utter.rate = item.rate;
-              utter.pitch = item.pitch;
-              utter.volume = 1;
-              currentUtterance = utter;
-
-              utter.onend = () => {
-                if (sessionId !== ttsSessionId) return;
-                if (idx >= chunks.length) {
-                  currentUtterance = null;
-                  setSpeakingState(false);
-                } else {
-                  ttsPauseTimer = setTimeout(playNextChunk, item.pauseAfterMs);
-                }
-              };
-
-              utter.onerror = () => {
-                if (sessionId !== ttsSessionId) return;
-                currentUtterance = null;
-                setSpeakingState(false);
-              };
-
-              window.speechSynthesis.speak(utter);
-            } catch (_) {
-              currentUtterance = null;
-              setSpeakingState(false);
-            }
-          }
-
-          playNextChunk();
-        }
-
-        if (assistantTtsToggle) {
-          assistantTtsToggle.addEventListener('click', () => {
-            carregarMelhorVozPtBR();
-            if (isSpeakingNow) {
-              stopAllSpeech();
-              return;
-            }
-            voiceReplyEnabled = !voiceReplyEnabled;
-            assistantTtsToggle.setAttribute('aria-pressed', voiceReplyEnabled ? 'true' : 'false');
-            updateTtsButtonUI();
-
-            // Unlock iOS Safari speech engine cleanly within tap gesture
-            if (voiceReplyEnabled && 'speechSynthesis' in window) {
-              try {
-                window.speechSynthesis.cancel();
-                const unlock = new SpeechSynthesisUtterance(' ');
-                unlock.lang = 'pt-BR';
-                unlock.volume = 0;
-                const v = carregarMelhorVozPtBR();
-                if (v) unlock.voice = v;
-                window.speechSynthesis.speak(unlock);
-              } catch (_) {}
-            } else {
-              stopAllSpeech();
-            }
-          });
         }
 
         function highlightTargetElement(el) {
@@ -2416,18 +1987,9 @@
           if (isOpen && assistantFabBadge) {
             assistantFabBadge.setAttribute('data-intro', 'false');
           }
-          if (!isOpen && recognition && isListening) {
-            try {
-              recognition.stop();
-            } catch (_) {}
-          }
-          if (!isOpen) {
-            stopAllSpeech();
-          }
         }
 
         assistantFab.addEventListener('click', () => {
-          carregarMelhorVozPtBR();
           const isOpen = assistantPanel.getAttribute('data-open') === 'true';
           setAssistantOpen(!isOpen);
         });
@@ -2557,7 +2119,6 @@
             setTimeout(() => highlightTargetElement(firstCard || catalogContainer), 120);
             return {
               text: 'Em Depilação os valores vão de R$ 15,00 (Buço) a R$ 60,00 (Virilha total + lateral anal), incluindo Buço + nariz (R$ 20,00), Rosto completo (R$ 20,00), Axilas (R$ 25,00), Meia perna (R$ 30,00), Perna completa (R$ 50,00), Virilha cavada (R$ 35,00) e Virilha total (R$ 45,00). Já abri a aba Depilação para você!',
-              spokenText: 'Olha só! Em Depilação, os valores vão de R$ 15,00, no Buço, até R$ 60,00 na Virilha total com lateral anal! Já abri a aba Depilação aqui na página pra você conferir todas as opções.',
               waLabel: 'Agendar Depilação no WhatsApp',
               waUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá Heloísa! Gostaria de agendar um procedimento de Depilação.')}`,
             };
@@ -2581,7 +2142,6 @@
             setTimeout(() => highlightTargetElement(ataCard || catalogContainer), 120);
             return {
               text: 'Trabalhamos com 4 opções de Peeling na aba Estética Facial: Peeling jessner (acne ativa) por R$ 180,00, Peeling de ouro por R$ 250,00, Peeling de algas por R$ 250,00 e Peeling ATA por R$ 300,00. Já rolei até eles para você comparar!',
-              spokenText: 'Temos 4 opções incríveis de Peeling na Estética Facial! O Peeling jessner sai por R$ 180,00, o de ouro e o de algas por R$ 250,00, e o Peeling ATA por R$ 300,00. Já rolei até eles pra você comparar!',
               waLabel: 'Agendar Peeling no WhatsApp',
               waUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá Heloísa! Gostaria de saber qual Peeling é mais indicado para mim.')}`,
             };
@@ -2598,7 +2158,6 @@
             setTimeout(() => highlightTargetElement(firstCard || catalogContainer), 120);
             return {
               text: 'Em Sobrancelhas & Micropigmentação temos Design simples (R$ 30,00), Design com henna (R$ 45,00), Retoque de henna (R$ 27,00), Brow lamination (R$ 60,00), Micropigmentação shadow (R$ 400,00), Neutralização (R$ 350,00) e Retoque até 12 meses (R$ 250,00).',
-              spokenText: 'Em Sobrancelhas e Micropigmentação temos desde o Design simples, por R$ 30,00, e Design com henna, por R$ 45,00, até Brow lamination e Micropigmentação shadow! Já abri a aba pra você escolher o seu.',
               waLabel: 'Agendar Sobrancelhas no WhatsApp',
               waUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá Heloísa! Gostaria de agendar um procedimento de Sobrancelhas.')}`,
             };
@@ -2615,7 +2174,6 @@
             setTimeout(() => highlightTargetElement(firstCard || catalogContainer), 120);
             return {
               text: 'Na aba Estética Facial oferecemos Limpeza de pele (R$ 100,00), Revitalização facial (R$ 80,00), Microagulhamento (R$ 190,00), Peelings (Jessner, Ouro, Algas e ATA) e os protocolos Acne Spec (R$ 600,00) e Melan Off (R$ 1.200,00).',
-              spokenText: 'Na Estética Facial temos Limpeza de pele por R$ 100,00, Revitalização por R$ 80,00, Microagulhamento, Peelings e protocolos exclusivos! Já deixei a aba aberta aqui pra você.',
               waLabel: 'Agendar Estética Facial no WhatsApp',
               waUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá Heloísa! Gostaria de agendar um procedimento de Estética Facial.')}`,
             };
@@ -2636,7 +2194,6 @@
             }, 120);
             return {
               text: `${bestProc.name} faz parte da categoria ${CATEGORY_LABELS[bestProc.category]} e o valor é R$ ${bestProc.price}. Já selecionei e destaquei esse serviço na tabela para você!`,
-              spokenText: `Olha só! O ${bestProc.name} faz parte da categoria ${CATEGORY_LABELS[bestProc.category]}, e sai por apenas R$ ${bestProc.price}. Já deixei ele destacado aqui na tabela pra você!`,
               waLabel: `Agendar ${bestProc.name} no WhatsApp`,
               waUrl: buildWhatsAppUrl(bestProc.name, bestProc.price),
             };
@@ -2657,7 +2214,6 @@
             setTimeout(() => highlightTargetElement(auraEl), 80);
             return {
               text: 'A Aura Cosméticos é nossa linha oficial de home care com fórmulas de skincare e cuidados diários para manter os resultados da clínica em casa. Você pode adquirir online na nossa loja oficial!',
-              spokenText: 'A Aura Cosméticos é a nossa linha oficial de skincare e home care, feita pra manter os resultados da clínica em casa! Já destaquei o link da loja online aqui pra você.',
               directLabel: 'Acessar Loja Aura Cosméticos',
               directUrl: 'https://auracosmeticos19.lojavirtualnuvem.com.br/',
               waLabel: 'Falar com Heloísa no WhatsApp',
@@ -2671,7 +2227,6 @@
             setTimeout(() => highlightTargetElement(el), 80);
             return {
               text: 'Realizamos Estética Corporal com protocolos personalizados definidos mediante avaliação individual para as suas metas.',
-              spokenText: 'Nós realizamos Estética Corporal com protocolos personalizados, montados após uma avaliação individual! Clique no botão do WhatsApp para conversar com a Heloísa.',
               waLabel: 'Falar com Heloísa no WhatsApp',
               waUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá Heloísa! Gostaria de saber mais sobre avaliação em Estética Corporal.')}`,
             };
@@ -2682,7 +2237,6 @@
             setTimeout(() => highlightTargetElement(el), 80);
             return {
               text: 'Oferecemos Terapia Capilar focada em saúde do couro cabeludo, queda de cabelo e fortalecimento dos fios, com atendimento mediante avaliação personalizada.',
-              spokenText: 'Oferecemos Terapia Capilar para saúde do couro cabeludo e fortalecimento dos fios, com atendimento mediante avaliação! É só chamar a Heloísa no WhatsApp.',
               waLabel: 'Falar com Heloísa no WhatsApp',
               waUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá Heloísa! Gostaria de agendar avaliação em Terapia Capilar.')}`,
             };
@@ -2693,7 +2247,6 @@
             setTimeout(() => highlightTargetElement(el), 80);
             return {
               text: 'Fazemos Secagem de Microvasos (PEIM) para vasinhos nas pernas com técnica precisa mediante avaliação prévia individual.',
-              spokenText: 'Fazemos Secagem de Microvasos para vasinhos nas pernas, com técnica precisa e avaliação individual! Já destaquei aqui na tela pra você.',
               waLabel: 'Falar com Heloísa no WhatsApp',
               waUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá Heloísa! Gostaria de saber mais sobre Secagem de Microvasos (PEIM).')}`,
             };
@@ -2704,7 +2257,6 @@
             setTimeout(() => highlightTargetElement(el), 80);
             return {
               text: 'Também oferecemos Cursos Profissionalizantes práticos e teóricos na área da estética e embelezamento, com atendimento mediante inscrição e avaliação de turmas.',
-              spokenText: 'Também oferecemos Cursos Profissionalizantes na área de estética e embelezamento! Clique abaixo para consultar as próximas turmas pelo WhatsApp.',
               waLabel: 'Falar com Heloísa no WhatsApp',
               waUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá Heloísa! Gostaria de informações sobre os Cursos Profissionalizantes.')}`,
             };
@@ -2723,7 +2275,6 @@
             setTimeout(() => highlightTargetElement(el), 80);
             return {
               text: 'A clínica atende em Jaboatão dos Guararapes - PE com hora marcada. Você pode abrir a rota exata no Google Maps ou falar com a Heloísa no WhatsApp.',
-              spokenText: 'A clínica fica em Jaboatão dos Guararapes, em Pernambuco, com atendimento exclusivo por hora marcada! Já destaquei o link do Google Maps aqui pra você.',
               directLabel: 'Ver Rota no Google Maps',
               directUrl: 'https://maps.app.goo.gl/CvFHa8o11EQn64Es7',
               waLabel: 'Falar com Heloísa no WhatsApp',
@@ -2737,7 +2288,6 @@
             setTimeout(() => highlightTargetElement(el), 80);
             return {
               text: 'Você pode conferir avaliações reais de clientes e deixar sua opinião diretamente no nosso perfil oficial do Google!',
-              spokenText: 'Você pode conferir as avaliações reais das nossas clientes e deixar a sua opinião direto no Google! Já destaquei o card aqui na página.',
               directLabel: 'Ver Avaliações no Google',
               directUrl: 'https://search.google.com/local/writereview?placeid=ChIJO3bCYQDhqgcRu0OYcOaFUTk',
               waLabel: 'Falar com Heloísa no WhatsApp',
@@ -2750,7 +2300,6 @@
             setTimeout(() => highlightTargetElement(el), 80);
             return {
               text: 'Nosso Instagram oficial é @heloisa_nascimentobf, com resultados reais de antes e depois e dicas diárias.',
-              spokenText: 'Nosso Instagram oficial é @heloisa_nascimentobf! Lá você confere resultados reais de antes e depois e novidades da clínica.',
               directLabel: 'Abrir @heloisa_nascimentobf',
               directUrl: 'https://www.instagram.com/heloisa_nascimentobf/',
               waLabel: 'Falar com Heloísa no WhatsApp',
@@ -2773,7 +2322,6 @@
             setTimeout(() => highlightTargetElement(el), 80);
             return {
               text: 'Nosso atendimento é com hora marcada em Jaboatão dos Guararapes - PE. Fale diretamente pelo WhatsApp (81) 9983-7231 para consultar os horários disponíveis!',
-              spokenText: 'Nosso atendimento é 100% com hora marcada, em Jaboatão dos Guararapes! Toque no botão abaixo para ver os horários disponíveis com a Heloísa no WhatsApp.',
               waLabel: 'Falar com Heloísa no WhatsApp',
               waUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá Heloísa! Gostaria de consultar os horários disponíveis para agendamento.')}`,
             };
@@ -2782,7 +2330,6 @@
           // Fallback acolhedor para qualquer pergunta fora da tabela
           return {
             text: 'Nosso atendimento é personalizado para cada cliente! Para dúvidas específicas, avaliação individual ou disponibilidade de horários, fale diretamente com a Heloísa pelo WhatsApp (81) 9983-7231.',
-            spokenText: 'Nosso atendimento é personalizado para cada cliente! Para tirar dúvidas específicas ou agendar sua avaliação, toque no botão verde abaixo e fale com a Heloísa no WhatsApp.',
             waLabel: 'Falar com Heloísa no WhatsApp',
             waUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá Heloísa! Vim pelo site e gostaria de tirar uma dúvida: ' + rawInput)}`,
           };
@@ -2794,8 +2341,6 @@
           appendUserBubble(clean);
           const reply = resolveAssistantQuery(clean);
           if (reply) {
-            // Execute speech synchronously inside user gesture call stack (required by iOS Safari)
-            speakReply(reply.spokenText || reply.text);
             appendAssistantBubble(reply.text, {
               waLabel: reply.waLabel,
               waUrl: reply.waUrl,
@@ -2818,100 +2363,6 @@
             const prompt = chip.getAttribute('data-prompt') || '';
             handleAssistantSubmit(prompt);
           });
-        });
-
-        // Web Speech API (pt-BR) with graceful fallback for iOS/unsupported browsers
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        let recognition = null;
-        let isListening = false;
-
-        function setListeningState(listening) {
-          isListening = listening;
-          if (listening) {
-            assistantMicLabel.textContent = 'Ouvindo... toque para parar';
-            assistantVoiceWaves.classList.remove('hidden');
-            assistantVoiceWaves.classList.add('inline-flex');
-            assistantMicIcon.classList.remove('text-blush');
-            assistantMicIcon.classList.add('text-cocoa');
-            assistantMicBtn.classList.remove('bg-cocoa', 'hover:bg-cocoa-deep', 'text-cream');
-            assistantMicBtn.classList.add('bg-white', 'border-2', 'border-blush', 'text-cocoa-deep');
-          } else {
-            assistantMicLabel.textContent = 'Tocar e Falar';
-            assistantVoiceWaves.classList.add('hidden');
-            assistantVoiceWaves.classList.remove('inline-flex');
-            assistantMicIcon.classList.add('text-blush');
-            assistantMicIcon.classList.remove('text-cocoa');
-            assistantMicBtn.classList.add('bg-cocoa', 'hover:bg-cocoa-deep', 'text-cream');
-            assistantMicBtn.classList.remove('bg-white', 'border-2', 'border-blush', 'text-cocoa-deep');
-          }
-        }
-
-        assistantMicBtn.addEventListener('click', () => {
-          if (!SpeechRec) {
-            appendAssistantBubble('Use o campo abaixo para digitar sua dúvida.');
-            assistantInput.focus();
-            return;
-          }
-
-          if (isListening && recognition) {
-            try {
-              recognition.stop();
-            } catch (_) {}
-            setListeningState(false);
-            return;
-          }
-
-          if (isSpeakingNow) {
-            stopAllSpeech();
-          }
-
-          try {
-            recognition = new SpeechRec();
-            recognition.lang = 'pt-BR';
-            recognition.interimResults = true;
-            recognition.continuous = false;
-            recognition.maxAlternatives = 1;
-
-            let finalTranscript = '';
-
-            recognition.onstart = () => {
-              setListeningState(true);
-            };
-
-            recognition.onresult = (event) => {
-              let interim = '';
-              for (let i = event.resultIndex; i < event.results.length; i++) {
-                const t = event.results[i][0].transcript;
-                if (event.results[i].isFinal) {
-                  finalTranscript += t;
-                } else {
-                  interim += t;
-                }
-              }
-              assistantInput.value = (finalTranscript || interim).trim();
-            };
-
-            recognition.onerror = () => {
-              setListeningState(false);
-              appendAssistantBubble('Use o campo abaixo para digitar sua dúvida.');
-              assistantInput.focus();
-            };
-
-            recognition.onend = () => {
-              setListeningState(false);
-              const spoken = assistantInput.value.trim();
-              if (spoken) {
-                assistantInput.value = '';
-                handleAssistantSubmit(spoken);
-              }
-            };
-
-            recognition.start();
-          } catch (_) {
-            setListeningState(false);
-            appendAssistantBubble('Use o campo abaixo para digitar sua dúvida.');
-            assistantInput.focus();
-          }
         });
 
         let initialized = false;
